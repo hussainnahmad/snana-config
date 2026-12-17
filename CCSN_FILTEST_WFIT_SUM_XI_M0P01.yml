@@ -278,7 +278,7 @@ BIASCOR:
       BATCH_MEM: 4GB
       blindflag: 0
       #CUTWIN: PROB_SCONE 0.5 1
-      #fieldgroup_biascor: WIDE,DEEP
+      fieldgroup_biascor: 'WIDE,DEEP,|N_DEEP+N_WIDE|,VOID'
       opt_biascor: 3 #3 is 1D #112 is 5D
 
 
