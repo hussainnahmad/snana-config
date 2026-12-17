@@ -1,0 +1,328 @@
+# Usage:
+# - Check that this file is Pippin compliant with `pippin.sh -cJG-JP-lensing.yml`.
+# - Run this file with `pippin.sh -v JG-JP-lensing.yml`.
+# - For a list of best practices, read https://pippin.readthedocs.io/en/latest/usage.html#best-practice
+
+
+ALIAS:
+  # For novice users, don't worry about the ALIAS block.
+  APPEND_FITRES: &append_fitres
+    APPEND_TABLE_VARLIST: RA DEC TGAPMAX TrestMIN TrestMAX SIM_LENSDMU TGAPMAX NFILT_USEFIT SNRMAX_R SNRMAX_Y SNRMAX_Z SNRMAX_J SNRMAX_H SNRMAX_F
+
+  AB_GRID_G10: &ab_grid_g10
+    BIASCOR_SALT2ALPHA_GRID:  0.12  0.20
+    BIASCOR_SALT2BETA_GRID:   2.6  3.60
+  
+  COSMOLOGY: &cosmology
+   HzFUN_FILE: /project2/rkessler/SURVEYS/ROMAN/USERS/hussain21/HK_DATAFILES/H_xi_DEEE_m0p05000.dat
+  
+  MWOPT: &mwopt
+    RV_MWCOLORLAW: 3.1
+    OPT_MWCOLORLAW: 99
+    OPT_MWEBV: 3
+  
+  GLOBAL_SIMS: &global_sims
+    <<: *cosmology
+    <<: *mwopt
+    FORMAT_MASK: 48
+  SIMLIB_RICK: &simlib
+    SIMLIB_FILE: $SNANA_ROMAN_USERS/jpaulin/HLTDS_ROTAC_JUN24.SIMLIB
+    GENRANGE_PEAKMJD: 55000 55721
+    
+  HOSTLIB: &hostlib
+    HOSTLIB_FILE:  $SNANA_ROMAN_ROOT/starterKits/sim_host_redshift/3dhst_sim_input_cat_v1.7_BMR.hostlib
+
+  HOSTDUST: &hostdust
+    GENAV_WV07:   1       # WV07, Eq. 2
+    #GN updated 20210321 per RK - these are Maria Vincenzi’s Galaxy Extinction params
+    GENPEAK_RV:       3.1          # peak prob dust parameter
+    GENRANGE_RV:      3.0  3.2     # min and max limits for RV generation
+    GENSIGMA_RV:      0.0  0.0     # lo & hi Gaussian sigmas
+    GENRANGE_AV:      0.001  3.0   # CCM89 V-band extinction
+    GENTAU_AV:        1.7          # dN/dAV = exp(-AV/xxx)
+    GENSIG_AV:        0.6          # += Guass(AV,sigma)
+    GENRATIO_AV0:     4.0
+
+  BATCHINFO_10: &batchinfo_5
+    BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 5 # CHANGE
+
+  BATCHINFO_10: &batchinfo_6
+    BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 6 # CHANGE
+
+  BATCHINFO_10: &batchinfo_10
+    BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 10 # CHANGE
+
+  BATCHINFO_20: &batchinfo_20
+    BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 20 # CHANGE
+
+  BATCHINFO_25: &batchinfo_25
+    BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 25 # CHANGE
+
+  BATCHINFO_26: &batchinfo_26
+    BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 26 # CHANGE
+
+  BATCHINFO_30: &batchinfo_30
+    BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 30 # CHANGE
+
+  BATCHINFO_40: &batchinfo_40
+    BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 40 # CHANGE
+
+  BATCHINFO_50: &batchinfo_50
+    BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 50 # CHANGE
+
+
+  BLIND_WFIT: &blind_wfit
+    BLIND_DATA: True
+  
+SIM:
+  ROMAN:
+    IA_SALT3:
+      BASE: /project2/rkessler/SURVEYS/ROMAN/USERS/brose3/roman/1_sim/simgen_SNIa.input
+      HOSTLIB_FILE:  $SNANA_ROMAN_ROOT/starterKits/sim_host_redshift/3dhst_sim_input_cat_v1.7_BMR.hostlib
+      GENRANGE_REDSHIFT:  0.3  2.99
+      USE_SIMLIB_SPECTRA: 0
+    CCSN:
+      BASE: /project2/rkessler/SURVEYS/ROMAN/USERS/brose3/roman/1_sim/simgen_CCSN.input
+      GENRANGE_REDSHIFT:  0.03  2.99
+      <<: *hostlib
+      <<: *hostdust
+    SN91bg:
+      BASE: /project2/rkessler/SURVEYS/ROMAN/USERS/brose3/roman/1_sim/simgen_SNIa_91bg.input
+      GENRANGE_REDSHIFT:  0.03  2.99
+      <<: *hostlib
+      <<: *hostdust
+    Iax:
+      BASE: /project2/rkessler/SURVEYS/ROMAN/USERS/brose3/roman/1_sim/simgen_SNIax.input
+      GENRANGE_REDSHIFT:  0.03  2.99 #5.90
+      <<: *hostlib
+      <<: *hostdust
+      
+    GLOBAL:
+      NGEN_UNIT: 0.1
+      RANSEED_REPEAT: 10 12345
+      BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 10
+      <<: *global_sims
+
+  ROMAN_BIASCOR_SNIA:
+    IA_SALT3:
+      BASE: /project2/rkessler/SURVEYS/ROMAN/USERS/brose3/roman/1_sim/simgen_SNIa.input
+      HOSTLIB_FILE:  $SNANA_ROMAN_ROOT/starterKits/sim_host_redshift/3dhst_sim_input_cat_v1.7_BMR.hostlib
+      GENRANGE_REDSHIFT:  0.3  2.99
+      USE_SIMLIB_SPECTRA: 0
+    GLOBAL:
+      NGEN_UNIT: 0.2
+      RANSEED_REPEAT: 40 12345
+      BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 40
+      <<: *global_sims
+ 
+#   ROMAN_BIASCOR_CCSN:
+#     CCSN:
+#       BASE: /project2/rkessler/SURVEYS/ROMAN/USERS/brose3/roman/1_sim/simgen_CCSN.input
+#       GENRANGE_REDSHIFT:  0.03  2.99
+#       <<: *hostlib
+#       <<: *hostdust
+#     SN91bg:
+#       BASE: /project2/rkessler/SURVEYS/ROMAN/USERS/brose3/roman/1_sim/simgen_SNIa_91bg.input
+#       GENRANGE_REDSHIFT:  0.03  2.99
+#       <<: *hostlib
+#       <<: *hostdust
+#     Iax:
+#       BASE: /project2/rkessler/SURVEYS/ROMAN/USERS/brose3/roman/1_sim/simgen_SNIax.input
+#       GENRANGE_REDSHIFT:  0.03  2.99 #5.90
+#       <<: *hostlib
+#       <<: *hostdust
+# 
+#     GLOBAL:
+#       NGEN_UNIT: 0.1
+#       RANSEED_REPEAT: 10 12345
+#       BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 10
+#       <<: *global_sims
+
+ 
+
+  DEBASS:
+    IA_SALT3:
+      BASE: $SNANA_ROMAN_USERS/hussain21/HK_YAMLS/sim_DEBASS_SNIa.input
+      SEARCHEFF_SPEC_FILE: /project2/rkessler/SURVEYS/DEBASS/USERS/mariaace/DEBASS_MINICALIB_ANALYSIS/DataSNANA/pippin_files/snana_files/searcheff/SEARCHEFF_SPEC_NOMINAL.DAT
+    GLOBAL:
+      NGENTOT_LC: 55
+      RANSEED_REPEAT: 5 12345
+      BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 10
+      <<: *global_sims
+  
+  DEBASS_BIASCOR:
+    IA_SALT3:
+      BASE: $SNANA_ROMAN_USERS/hussain21/HK_YAMLS/sim_DEBASS_SNIa.input
+      SEARCHEFF_SPEC_FILE: /project2/rkessler/SURVEYS/DEBASS/USERS/mariaace/DEBASS_MINICALIB_ANALYSIS/DataSNANA/pippin_files/snana_files/searcheff/SEARCHEFF_SPEC_NOMINAL.DAT
+    GLOBAL:
+      NGENTOT_LC: 3000
+      RANSEED_REPEAT: 10 12345
+      BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 40
+      <<: *global_sims 
+
+LCFIT:
+  ROMAN_LCFIT:
+    MASK: ROMAN
+    BASE: /project2/rkessler/SURVEYS/ROMAN/USERS/brose3/roman/2_lcfit/SIMFIT_ROMAN.nml
+    FITOPTS: 
+      - /romMagR/ MAGOBS_SHIFT_ZP 'R 0.003'
+      - /romMagZ/ MAGOBS_SHIFT_ZP 'Z 0.003'
+      - /romMagY/ MAGOBS_SHIFT_ZP 'Y 0.003'
+      - /romMagJ/ MAGOBS_SHIFT_ZP 'J 0.003'
+      - /romMagH/ MAGOBS_SHIFT_ZP 'H 0.003'
+      - /romMagF/ MAGOBS_SHIFT_ZP 'F 0.003'
+      - /romfiltR/ FILTER_LAMSHIFT 'R 3'
+      - /romfiltZ/ FILTER_LAMSHIFT 'Z 3'
+      - /romfiltY/ FILTER_LAMSHIFT 'Y 3'
+      - /romfiltJ/ FILTER_LAMSHIFT 'J 3'
+      - /romfiltH/ FILTER_LAMSHIFT 'H 3'
+      - /romfiltF/ FILTER_LAMSHIFT 'F 3'
+    SNLCINP:
+      USE_MINOS: F
+    OPTS:
+      <<: *append_fitres
+      <<: *mwopt
+      BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 20
+      OPT_SNCID_LIST: 1  
+      FLAG_USE_SAME_EVENTS: 1
+    
+  DEBASS_LCFIT:
+      BASE: /project2/rkessler/SURVEYS/DEBASS/USERS/mariaace/files/DEBASS.nml
+      MASK: DEBASS
+      FITINP: 
+        FITMODEL_NAME: $SNDATA_ROOT/models/SALT3/SALT3.P22-NIR
+      FITOPTS: 
+        - /debMag/ MAGOBS_SHIFT_ZP 'g 0.0016 r -0.0004 i -0.0016 z 0.0003'
+        - /debfiltg/ FILTER_LAMSHIFT 'g 5'
+        - /debfiltr/ FILTER_LAMSHIFT 'r 5'
+        - /debfilti/ FILTER_LAMSHIFT 'i 10'
+      SNLCINP:
+         USE_MINOS: F 
+         #SURVEY: DEBASS
+      OPTS:
+        <<: *mwopt
+        BATCH_INFO: sbatch  $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE  20
+        OPT_SNCID_LIST: 1
+        FLAG_USE_SAME_EVENTS: 1
+  #  SIM_FIT:
+  #    BASE: /project2/rkessler/SURVEYS/DEBASS/USERS/mariaace/DEBASS.nml
+  #    MASK: DATASIM
+  #    FITINP:
+  #       FITMODEL_NAME: $SNDATA_ROOT/models/SALT3/SALT3.P22-NIR
+  #    OPTS:
+  #       <<: *batchinfo
+
+CLASSIFICATION:
+  SCONE_ROMAN:
+    CLASSIFIER: SconeClassifier
+    BASE: $SNDATA_ROOT/sample_input_files/DES-SN5YR/base_files/scone/scone_des5yr.input
+    MODE: predict
+    MASK_SIM: ROMAN
+    MASK_FIT: ROMAN_LCFIT
+    GPU: False # --> set this to True if your testing sample is LARGE
+    OPTS:
+      PROB_COLUMN_NAME: PROB_SCONE
+      TRAINED_MODEL: /project2/rkessler/SURVEYS/ROMAN/USERS/brose3/roman/3_clas/models/scone
+      BATCH_REPLACE:
+        REPLACE_MEM: 20GB
+        REPLACE_WALLTIME: "02:00:00"
+
+  PERFECT_DEBASS: 
+    CLASSIFIER: PerfectClassifier
+    MODE: predict
+    MASK_SIM: DEBASS
+    MASK_FIT: DEBASS_LCFIT
+    OPTS:
+      PROB_COLUMN_NAME: PROB_SCONE
+      PROB_IA: 1.0  # Probs to use for Ia events, default 1.0
+      PROB_CC: 0.0  # Probs to use for CC events, default 0.0
+
+AGGREGATION:
+  AGG_ROMAN:
+    MASK_SIM: ROMAN
+    MASK_CLAS: SCONE
+  
+  AGG_DEBASS: 
+    MASK_SIM: DEBASS
+    MASK_CLAS: PERFECT
+     
+
+MERGE:
+  MERGE_ROMAN:
+    MASK_SIM: ROMAN
+    MASK_FIT: ROMAN_LCFIT
+    MASK_AGG: AGG_ROMAN
+  
+  MERGE_DEBASS:
+    MASK_SIM: DEBASS
+    MASK_FIT: DEBASS_LCFIT
+    MASK_AGG: AGG_DEBASS
+
+BIASCOR:
+  BBC:
+    BASE: /project2/rkessler/SURVEYS/ROMAN/USERS/hussain21/BBC_ROM_DEB.input
+    DATA: [DEBASS_LCFIT_DEBASS, ROMAN_LCFIT_ROMAN]
+    SIMFILE_BIASCOR: [DEBASS_LCFIT_DEBASS_BIASCOR, ROMAN_LCFIT_ROMAN_BIASCOR_SNIA]
+    OPTS:
+      BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 10
+      BATCH_MEM: 4GB
+      blindflag: 0
+      #CUTWIN: PROB_SCONE 0.5 1   # in input file.
+      #fieldgroup_biascor: WIDE,DEEP
+      opt_biascor: 3 #3 is 1D #112 is 5D
+
+
+CREATE_COV:
+  COV_SYST_BINNED:
+    MASK: BBC 
+    OPTS:
+      <<: *batchinfo_5
+      SUBTRACT_VPEC: False
+      BINNED: True
+      #COVOPTS:
+        #- "[NOSYS] [-DEFAULT,-DEFAULT]"
+        #- "[ROMAN_ZP] [+romMag,-DEFAULT]"
+        #- "[ROMAN_FILTER] [+romfilt,-DEFAULT]"
+        #- "[DEBASS_ZP] [+debMag,-DEFAULT]"
+        #- "[DEBASS_FILTER] [+debfilt,-DEFAULT]"
+        #- "[ALL] [ALL,ALL]"
+
+COSMOFIT:
+  #COSMOMC:
+    #SN_OMW:
+      #MASK: COV_SYST_BINNED
+      #OPTS:
+        #INI: sn_prior_omw  # Check this matches the name of a file in the pippin/data_files/cosmomc_templates directory
+        #NUM_WALKERS: 8  # How many walkers to use. optional.
+
+  WFIT:
+    wCDM_FLATprior:
+      MASK: COV
+      OPTS:
+        <<: *blind_wfit
+        <<: *batchinfo_20
+        WFITOPTS:
+          - /wCDM_FLATpri/ -wsteps 101 -ommin 0.0 -ommax 1.0 -omsteps 101  -ompri 0.315 -dompri 10
+        WFITAVG:
+          - BINNED_BBC
+
+    wCDM_CMBprior:  # CMB prior sensitivity of Planck 2020 using R and sigma_Rcmb=0.0057
+      MASK: COV
+      OPTS:
+        <<: *blind_wfit
+        <<: *batchinfo_20
+        WFITOPTS:
+          - /wCDM_CMBpri/ -wsteps 201 -ommin 0.2 -ommax 0.4 -omsteps  81   -cmb_sim -sigma_Rcmb 0.0057
+        WFITAVG:
+          - BINNED_BBC
+
+    w0waCDM_CMBprior:
+      MASK: COV
+      OPTS:
+        COVOPT:  ALL NOSYS    # exclude syst variants for w0wa fits that take more time
+        <<: *blind_wfit
+        <<: *batchinfo_20
+        WFITOPTS:
+          - /w0waCDM_CMBpri/ -wa  -ommin 0.2 -ommax 0.4 -omsteps  41 -w0steps 101 -wasteps 101  -cmb_sim -sigma_Rcmb 0.0057
+        WFITAVG:
+          - BINNED_BBC

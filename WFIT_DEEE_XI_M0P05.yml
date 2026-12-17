@@ -1,0 +1,202 @@
+# Usage:
+# - Check that this file is Pippin compliant with `pippin.sh -cJG-JP-lensing.yml`.
+# - Run this file with `pippin.sh -v JG-JP-lensing.yml`.
+# - For a list of best practices, read https://pippin.readthedocs.io/en/latest/usage.html#best-practice
+
+
+ALIAS:
+  # For novice users, don't worry about the ALIAS block.
+  APPEND_FITRES: &append_fitres
+    APPEND_TABLE_VARLIST: RA DEC TGAPMAX TrestMIN TrestMAX SIM_LENSDMU TGAPMAX NFILT_USEFIT SNRMAX_R SNRMAX_Y SNRMAX_Z SNRMAX_J SNRMAX_H SNRMAX_F
+
+  AB_GRID_G10: &ab_grid_g10
+    BIASCOR_SALT2ALPHA_GRID:  0.12  0.20
+    BIASCOR_SALT2BETA_GRID:   2.6  3.60
+  
+  COSMOLOGY: &cosmology
+   HzFUN_FILE: /project2/rkessler/SURVEYS/ROMAN/USERS/hussain21/HK_DATAFILES/H_xi_DEEE_m0p05000.dat
+  
+  MWOPT: &mwopt
+    RV_MWCOLORLAW: 3.1
+    OPT_MWCOLORLAW: 99
+    OPT_MWEBV: 3
+  
+  GLOBAL_SIMS: &global_sims
+    <<: *cosmology
+    <<: *mwopt
+    FORMAT_MASK: 48
+
+  BATCHINFO_10: &batchinfo_5
+    BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 5 # CHANGE
+
+  BATCHINFO_10: &batchinfo_6
+    BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 6 # CHANGE
+
+  BATCHINFO_10: &batchinfo_10
+    BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 10 # CHANGE
+
+  BATCHINFO_20: &batchinfo_20
+    BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 20 # CHANGE
+
+  BATCHINFO_25: &batchinfo_25
+    BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 25 # CHANGE
+
+  BATCHINFO_26: &batchinfo_26
+    BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 26 # CHANGE
+
+  BATCHINFO_30: &batchinfo_30
+    BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 30 # CHANGE
+
+  BATCHINFO_40: &batchinfo_40
+    BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 40 # CHANGE
+
+  BATCHINFO_50: &batchinfo_50
+    BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 50 # CHANGE
+
+
+  BLIND_WFIT: &blind_wfit
+    BLIND_DATA: True
+  
+SIM:
+  ROMAN:
+    IA_SALT3:
+      BASE: /project2/rkessler/SURVEYS/ROMAN/USERS/brose3/roman/1_sim/simgen_SNIa.input
+      HOSTLIB_FILE:  $SNANA_ROMAN_ROOT/starterKits/sim_host_redshift/3dhst_sim_input_cat_v1.7_BMR.hostlib
+      GENRANGE_REDSHIFT:  0.3  2.99
+      USE_SIMLIB_SPECTRA: 0
+    GLOBAL:
+      NGEN_UNIT: 0.1
+      RANSEED_REPEAT: 10 12345
+      BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 10
+      <<: *global_sims
+
+  ROMAN_BIASCOR:
+    IA_SALT3:
+      BASE: /project2/rkessler/SURVEYS/ROMAN/USERS/brose3/roman/1_sim/simgen_SNIa.input
+      HOSTLIB_FILE:  $SNANA_ROMAN_ROOT/starterKits/sim_host_redshift/3dhst_sim_input_cat_v1.7_BMR.hostlib
+      GENRANGE_REDSHIFT:  0.3  2.99
+      USE_SIMLIB_SPECTRA: 0
+    GLOBAL:
+      NGEN_UNIT: 0.2
+      RANSEED_REPEAT: 40 12345
+      BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 40
+      <<: *global_sims
+  
+
+  DEBASS:
+    IA_SALT3:
+      BASE: $SNANA_ROMAN_USERS/hussain21/HK_YAMLS/sim_DEBASS_SNIa.input
+      SEARCHEFF_SPEC_FILE: /project2/rkessler/SURVEYS/DEBASS/USERS/mariaace/DEBASS_MINICALIB_ANALYSIS/DataSNANA/pippin_files/snana_files/searcheff/SEARCHEFF_SPEC_NOMINAL.DAT
+    GLOBAL:
+      NGENTOT_LC: 300
+      RANSEED_REPEAT: 5 12345
+      BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 10
+      <<: *global_sims
+  
+  DEBASS_BIASCOR:
+    IA_SALT3:
+      BASE: $SNANA_ROMAN_USERS/hussain21/HK_YAMLS/sim_DEBASS_SNIa.input
+      SEARCHEFF_SPEC_FILE: /project2/rkessler/SURVEYS/DEBASS/USERS/mariaace/DEBASS_MINICALIB_ANALYSIS/DataSNANA/pippin_files/snana_files/searcheff/SEARCHEFF_SPEC_NOMINAL.DAT
+    GLOBAL:
+      NGENTOT_LC: 3000
+      RANSEED_REPEAT: 10 12345
+      BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 40
+      <<: *global_sims 
+
+LCFIT:
+  ROMAN_LCFIT:
+    MASK: ROMAN
+    BASE: /project2/rkessler/SURVEYS/ROMAN/USERS/brose3/roman/2_lcfit/SIMFIT_ROMAN.nml
+    # FITOPTS: /project2/rkessler/SURVEYS/ROMAN/USERS/brose3/roman/2_lcfit/global.yml
+    SNLCINP:
+      USE_MINOS: F
+    OPTS:
+      <<: *append_fitres
+      <<: *mwopt
+      BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 20
+      OPT_SNCID_LIST: 1  
+      FLAG_USE_SAME_EVENTS: 1
+    
+  DEBASS_LCFIT:
+      BASE: /project2/rkessler/SURVEYS/DEBASS/USERS/mariaace/files/DEBASS.nml
+      MASK: DEBASS
+      FITINP: 
+        FITMODEL_NAME: $SNDATA_ROOT/models/SALT3/SALT3.P22-NIR
+      SNLCINP:
+         USE_MINOS: F
+      OPTS:
+        <<: *mwopt
+        BATCH_INFO: sbatch  $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE  20
+        OPT_SNCID_LIST: 1
+        FLAG_USE_SAME_EVENTS: 1
+  #  SIM_FIT:
+  #    BASE: /project2/rkessler/SURVEYS/DEBASS/USERS/mariaace/DEBASS.nml
+  #    MASK: DATASIM
+  #    FITINP:
+  #       FITMODEL_NAME: $SNDATA_ROOT/models/SALT3/SALT3.P22-NIR
+  #    OPTS:
+  #       <<: *batchinfo
+
+
+AGGREGATION:
+  AGG:
+ 
+MERGE:
+  MERGE:
+
+BIASCOR:
+  BBC:
+    BASE: /project2/rkessler/SURVEYS/ROMAN/USERS/brose3/roman/6_biascor/BBC_ROMAN_simple.input
+    DATA: [DEBASS_LCFIT_DEBASS,ROMAN_LCFIT_ROMAN]
+    SIMFILE_BIASCOR: [DEBASS_LCFIT_DEBASS_BIASCOR,ROMAN_LCFIT_ROMAN_BIASCOR]
+    OPTS:
+      BATCH_INFO: sbatch $SBATCH_TEMPLATES/SBATCH_Midway2b.TEMPLATE 10
+      BATCH_MEM: 4GB
+      blindflag: 0
+      #fieldgroup_biascor: WIDE,DEEP
+      opt_biascor: 3 #3 is 1D #112 is 5D
+
+
+CREATE_COV:
+  COV_SYST_BINNED:
+    MASK: BBC
+    OPTS:
+      <<: *batchinfo_5
+      SUBTRACT_VPEC: False
+      BINNED: True
+
+
+
+COSMOFIT:
+  WFIT:
+    wCDM_FLATprior:
+      MASK: COV
+      OPTS:
+        <<: *blind_wfit
+        <<: *batchinfo_20
+        WFITOPTS:
+          - /wCDM_FLATpri/ -wsteps 101 -ommin 0.0 -ommax 1.0 -omsteps 101  -ompri 0.315 -dompri 10
+        WFITAVG:
+          - BINNED_BBC
+
+    wCDM_CMBprior:  # CMB prior sensitivity of Planck 2020 using R and sigma_Rcmb=0.0057
+      MASK: COV
+      OPTS:
+        <<: *blind_wfit
+        <<: *batchinfo_20
+        WFITOPTS:
+          - /wCDM_CMBpri/ -wsteps 201 -ommin 0.2 -ommax 0.4 -omsteps  81   -cmb_sim -sigma_Rcmb 0.0057
+        WFITAVG:
+          - BINNED_BBC
+
+    w0waCDM_CMBprior:
+      MASK: COV
+      OPTS:
+        COVOPT:  ALL NOSYS    # exclude syst variants for w0wa fits that take more time
+        <<: *blind_wfit
+        <<: *batchinfo_20
+        WFITOPTS:
+          - /w0waCDM_CMBpri/ -wa  -ommin 0.2 -ommax 0.4 -omsteps  41 -w0steps 101 -wasteps 101  -cmb_sim -sigma_Rcmb 0.0057
+        WFITAVG:
+          - BINNED_BBC
+
